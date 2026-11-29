@@ -1,0 +1,420 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DataLens — Make Data Make Sense</title>
+    <meta name="description" content="Upload a CSV file and instantly explore, visualise and ask questions about your data.">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<!-- Navigation -->
+<header class="site-header">
+    <nav class="nav container" aria-label="Main navigation">
+        <a href="#home" class="logo">
+            <span>DataLens</span>
+        </a>
+
+        <button class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="nav-links">
+            <span class="sr-only">Open menu</span>
+            <span class="nav-toggle-bar"></span>
+            <span class="nav-toggle-bar"></span>
+            <span class="nav-toggle-bar"></span>
+        </button>
+
+        <ul class="nav-links" id="nav-links">
+            <li><a href="#home">Home</a></li>
+            <li><a href="#features">Features</a></li>
+            <li><a href="#about">About</a></li>
+            <li><a href="https://github.com/" target="_blank" rel="noopener" class="nav-github">GitHub</a></li>
+            <li><a href="#upload" class="button button-small">Upload data</a></li>
+        </ul>
+    </nav>
+</header>
+
+<main>
+
+<!-- Hero -->
+<section class="hero" id="home">
+    <div class="container hero-grid">
+        <div class="hero-text">
+            <p class="eyebrow">Make Data Make Sense.</p>
+            <h1>Understand your data.</h1>
+            <p class="hero-lead">
+                Upload a CSV file and DataLens turns raw rows into a clear overview, automatic
+                insights, interactive charts and plain-English answers. No code, formulas or
+                statistics background needed.
+            </p>
+            <div class="hero-actions">
+                <a href="#upload" class="button">Upload a CSV</a>
+                <button type="button" class="button button-secondary" data-action="load-sample">Try the sample data</button>
+            </div>
+            <ul class="hero-points">
+                <li>Instant dataset overview</li>
+                <li>Charts and comparisons</li>
+                <li>Ask questions in plain English</li>
+            </ul>
+        </div>
+
+        <div class="hero-preview" aria-hidden="true">
+            <div class="preview-window">
+                <div class="preview-bar"><span></span><span></span><span></span></div>
+                <div class="preview-cards">
+                    <div class="preview-card"><small>Rows</small><strong>2,480</strong></div>
+                    <div class="preview-card"><small>Columns</small><strong>9</strong></div>
+                    <div class="preview-card"><small>Missing</small><strong>14</strong></div>
+                </div>
+                <div class="preview-chart">
+                    <div style="height: 46%"></div><div style="height: 62%"></div>
+                    <div style="height: 54%"></div><div style="height: 78%"></div>
+                    <div style="height: 70%"></div><div style="height: 92%"></div>
+                    <div style="height: 84%"></div>
+                </div>
+                <div class="preview-question">
+                    <span class="preview-q">Which region has the highest revenue?</span>
+                    <span class="preview-a">North has the highest total Revenue: £47,451.92.</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Upload -->
+<section class="section" id="upload">
+    <div class="container narrow">
+        <div class="section-heading">
+            <h2>Upload your dataset</h2>
+            <p>Your file is analysed straight away and the results appear below.</p>
+        </div>
+
+        <form class="upload-card" id="upload-form" data-max-mb="{{ max_upload_mb }}" novalidate>
+            <label class="dropzone" id="dropzone" for="file-input">
+                <svg class="dropzone-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 16V4m0 0l-4 4m4-4l4 4M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2" />
+                </svg>
+                <span class="dropzone-title">Drag and drop your CSV file here</span>
+                <span class="dropzone-subtitle">or <span class="link-text">browse your files</span></span>
+                <span class="dropzone-hint">CSV files only · up to {{ max_upload_mb }} MB</span>
+                <input type="file" id="file-input" name="file" accept=".csv,text/csv" class="sr-only">
+            </label>
+
+            <div class="selected-file" id="selected-file" hidden>
+                <span class="selected-file-name" id="selected-file-name"></span>
+                <span class="selected-file-size" id="selected-file-size"></span>
+            </div>
+
+            <div class="alert alert-error" id="upload-error" role="alert" hidden></div>
+
+            <div class="upload-actions">
+                <button type="submit" class="button" id="upload-button" disabled>Analyse dataset</button>
+                <button type="button" class="button button-ghost" data-action="load-sample">Use sample sales data</button>
+            </div>
+
+            <p class="upload-status" id="upload-status" aria-live="polite" hidden>
+                <span class="spinner" aria-hidden="true"></span>
+                <span id="upload-status-text">Analysing your dataset…</span>
+            </p>
+
+            <p class="privacy-note">
+                Your file is stored privately on this server under a random name, is never made
+                public, and is deleted automatically after a few hours.
+            </p>
+        </form>
+    </div>
+</section>
+
+<!-- Results dashboard -->
+<section class="results" id="results" hidden>
+    <div class="container">
+
+        <div class="results-header">
+            <div>
+                <p class="eyebrow">Dataset</p>
+                <h2 id="dataset-name">dataset.csv</h2>
+                <p class="muted" id="dataset-dimensions"></p>
+            </div>
+            <div class="results-header-actions">
+                <a href="#upload" class="button button-secondary">Upload another</a>
+                <button type="button" class="button button-ghost" id="remove-dataset">Remove dataset</button>
+            </div>
+        </div>
+
+        <nav class="results-nav" aria-label="Results sections">
+            <a href="#overview">Overview</a>
+            <a href="#insights">Insights</a>
+            <a href="#ask">Ask DataLens</a>
+            <a href="#charts">Charts</a>
+            <a href="#data">Data table</a>
+            <a href="#statistics">Statistics</a>
+        </nav>
+
+        <div id="dataset-warnings"></div>
+
+        <section class="results-section" id="overview">
+            <h3 class="results-title">Overview</h3>
+            <div class="summary-grid" id="summary-cards"></div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h4>Columns</h4>
+                    <p class="muted">The name, type and completeness of every column.</p>
+                </div>
+                <div class="table-scroll">
+                    <table class="data-table compact">
+                        <thead>
+                            <tr><th>Column</th><th>Type</th><th>Missing</th><th>Unique values</th><th>Example</th></tr>
+                        </thead>
+                        <tbody id="column-info"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section class="results-section" id="insights">
+            <h3 class="results-title">Insights</h3>
+            <div class="two-columns">
+                <div class="card">
+                    <div class="card-header">
+                        <h4>Key observations</h4>
+                        <p class="muted">Calculated automatically from your data.</p>
+                    </div>
+                    <ul class="observation-list" id="observations"></ul>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <h4>Data quality</h4>
+                        <p class="muted">Things worth checking before you rely on the results.</p>
+                    </div>
+                    <ul class="quality-list" id="quality"></ul>
+                </div>
+            </div>
+        </section>
+
+        <section class="results-section" id="ask">
+            <h3 class="results-title">Ask DataLens</h3>
+            <div class="card ask-card">
+                <form class="ask-form" id="ask-form">
+                    <label for="question-input" class="sr-only">Your question</label>
+                    <input type="text" id="question-input" maxlength="300" autocomplete="off"
+                           placeholder="e.g. Which region has the highest revenue?">
+                    <button type="submit" class="button" id="ask-button">Ask DataLens</button>
+                </form>
+                <div class="suggestions" id="suggestions" aria-label="Example questions"></div>
+                <div class="answer-area" id="answer-area" aria-live="polite"></div>
+                <p class="ask-note">
+                    Ask DataLens is a rule-based assistant, not a generative AI. It recognises your
+                    column names and keywords, then calculates every answer from your data with Pandas.
+                </p>
+            </div>
+        </section>
+
+        <section class="results-section" id="charts">
+            <h3 class="results-title">Visualise and compare</h3>
+            <div class="card">
+                <div class="chart-controls" id="chart-controls">
+                    <div class="control">
+                        <label for="chart-value">Value</label>
+                        <select id="chart-value"></select>
+                    </div>
+                    <div class="control">
+                        <label for="chart-group">Group by</label>
+                        <select id="chart-group"></select>
+                    </div>
+                    <div class="control">
+                        <label for="chart-aggregation">Combine as</label>
+                        <select id="chart-aggregation">
+                            <option value="sum">Total</option>
+                            <option value="mean">Average</option>
+                            <option value="median">Median</option>
+                            <option value="count">Count of records</option>
+                            <option value="min">Minimum</option>
+                            <option value="max">Maximum</option>
+                        </select>
+                    </div>
+                    <div class="control">
+                        <span class="control-label" id="chart-type-label">Chart type</span>
+                        <div class="segmented" role="group" aria-labelledby="chart-type-label" id="chart-type">
+                            <button type="button" data-type="bar" class="active" aria-pressed="true">Bar</button>
+                            <button type="button" data-type="line" aria-pressed="false">Line</button>
+                            <button type="button" data-type="pie" aria-pressed="false">Pie</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="alert alert-info" id="chart-message" hidden></div>
+
+                <div class="chart-header">
+                    <h4 id="chart-title"></h4>
+                    <p class="muted" id="chart-note"></p>
+                </div>
+                <div class="chart-box">
+                    <canvas id="main-chart" role="img" aria-label="Chart of the selected data"></canvas>
+                </div>
+
+                <div class="chart-summary" id="chart-summary" hidden>
+                    <p id="chart-summary-text"></p>
+                    <div class="table-scroll limited-height">
+                        <table class="data-table compact">
+                            <thead id="chart-summary-head"></thead>
+                            <tbody id="chart-summary-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="results-section" id="data">
+            <h3 class="results-title">Data table</h3>
+            <div class="card">
+                <div class="table-toolbar">
+                    <div class="search-box">
+                        <label for="table-search" class="sr-only">Search the data</label>
+                        <input type="search" id="table-search" placeholder="Search all columns…" autocomplete="off">
+                    </div>
+                    <div class="toolbar-right">
+                        <label for="page-size" class="muted">Rows per page</label>
+                        <select id="page-size">
+                            <option value="10">10</option>
+                            <option value="25" selected>25</option>
+                            <option value="50">50</option>
+                            <option value="100">100</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="table-scroll spreadsheet">
+                    <table class="data-table" id="data-table">
+                        <thead id="data-table-head"></thead>
+                        <tbody id="data-table-body"></tbody>
+                    </table>
+                </div>
+
+                <div class="table-footer">
+                    <p class="muted" id="table-info" aria-live="polite"></p>
+                    <div class="pagination">
+                        <button type="button" class="button button-ghost button-small" id="prev-page">Previous</button>
+                        <span id="page-info" class="muted"></span>
+                        <button type="button" class="button button-ghost button-small" id="next-page">Next</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="results-section" id="statistics">
+            <h3 class="results-title">Statistics</h3>
+
+            <div class="card" id="numerical-card">
+                <div class="card-header">
+                    <h4>Numerical columns</h4>
+                    <p class="muted">Missing values are ignored in every calculation.</p>
+                </div>
+                <div class="table-scroll">
+                    <table class="data-table compact numbers">
+                        <thead>
+                            <tr>
+                                <th>Column</th><th>Average</th><th>Median</th><th>Minimum</th><th>Maximum</th>
+                                <th>Total</th><th>Std. deviation</th><th>Range</th><th>Unusual values</th>
+                            </tr>
+                        </thead>
+                        <tbody id="numerical-stats"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="category-grid" id="categorical-stats"></div>
+        </section>
+    </div>
+</section>
+
+<!-- Features -->
+<section class="section section-alt" id="features">
+    <div class="container">
+        <div class="section-heading">
+            <h2>Everything you need to read a dataset</h2>
+            <p>DataLens combines a dashboard, a spreadsheet and a question assistant in one place.</p>
+        </div>
+        <div class="feature-grid">
+            <article class="feature">
+                <div class="feature-icon">01</div>
+                <h3>Instant overview</h3>
+                <p>Rows, columns, data types, missing values and duplicates, calculated the moment you upload.</p>
+            </article>
+            <article class="feature">
+                <div class="feature-icon">02</div>
+                <h3>Automatic insights</h3>
+                <p>Averages, totals, extremes and the most common categories, written as short, factual statements.</p>
+            </article>
+            <article class="feature">
+                <div class="feature-icon">03</div>
+                <h3>Interactive table</h3>
+                <p>Search every column instantly, sort by clicking a heading and page through large files.</p>
+            </article>
+            <article class="feature">
+                <div class="feature-icon">04</div>
+                <h3>Charts and comparisons</h3>
+                <p>Bar, line and pie charts with proper grouping, from totals by region to monthly trends.</p>
+            </article>
+            <article class="feature">
+                <div class="feature-icon">05</div>
+                <h3>Ask DataLens</h3>
+                <p>Type a question such as “What is the average price?” and get an answer calculated from your data.</p>
+            </article>
+            <article class="feature">
+                <div class="feature-icon">06</div>
+                <h3>Private by design</h3>
+                <p>Files are stored under random names, never published and removed automatically.</p>
+            </article>
+        </div>
+    </div>
+</section>
+
+<!-- About -->
+<section class="section" id="about">
+    <div class="container about-grid">
+        <div>
+            <h2>About DataLens</h2>
+            <p>
+                DataLens makes data analysis accessible to people who don't write code. Students,
+                small businesses, researchers and analysts can upload a spreadsheet exported as CSV
+                and immediately see what it contains, how complete it is and what it might be telling them.
+            </p>
+            <p>
+                Every number on the page is calculated from your file with Python and Pandas.
+                Nothing is estimated or invented, and observations are only shown when the data supports them.
+            </p>
+        </div>
+        <div class="card about-card">
+            <h3>How Ask DataLens works</h3>
+            <ol>
+                <li>It finds the column names in your question, including plurals and common synonyms.</li>
+                <li>It recognises the calculation you want, such as average, total or most common.</li>
+                <li>It runs that calculation on your data and explains how it got the answer.</li>
+            </ol>
+            <p class="muted">It is a transparent, rule-based system. It does not send your data to any external AI service.</p>
+        </div>
+    </div>
+</section>
+
+</main>
+
+<footer class="site-footer">
+    <div class="container footer-inner">
+        <span class="logo logo-small">
+            <span>DataLens</span>
+        </span>
+        <span class="muted">Make Data Make Sense. Built with Flask, Pandas and Chart.js.</span>
+    </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

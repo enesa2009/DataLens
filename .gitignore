@@ -1,0 +1,19 @@
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# Environment variables
+.env
+.env.*
+
+# Uploaded datasets - may contain private information
+uploads/
+*.csv
+
+# Database
+*.db
+
+# Mac
+.DS_Store
