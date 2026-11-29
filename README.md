@@ -48,18 +48,6 @@ DataLens is currently a portfolio project and has not been configured as a produ
 | Ask DataLens | Ask questions in plain English and receive calculated answers, explanations and supporting results. |
 | Detailed statistics | Explore numerical statistics and categorical value frequencies. |
 
-## Screenshots
-
-Add screenshots of the application here to demonstrate its main features.
-
-| Dataset overview | Charts and comparisons |
-|---|---|
-| Add overview screenshot | Add charts screenshot |
-
-| Ask DataLens | Interactive data table |
-|---|---|
-| Add assistant screenshot | Add table screenshot |
-
 ## Technology stack
 
 | Area | Technologies |
